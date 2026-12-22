@@ -1,0 +1,25 @@
+symbols obj/game.noi
+run 200
+expectvdp display 1
+expectcolors 8
+screenshot shots/t0.ppm
+tap 1
+run 60
+screenshot shots/t1.ppm
+waituntil state == 2 400 w1
+hold 1
+run 90
+screenshot shots/t2.ppm
+run 200
+screenshot shots/t3.ppm
+run 200
+screenshot shots/t4.ppm
+run 200
+screenshot shots/t5.ppm
+print pos
+print speed
+print carx s16
+print slowmax w1
+print late w1
+expectpace 0
+spmin

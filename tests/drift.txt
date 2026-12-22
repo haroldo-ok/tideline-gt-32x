@@ -1,0 +1,19 @@
+symbols obj/game.noi
+run 90
+tap 1
+waituntil state == 2 400 w1
+hold 1
+run 330
+hold 1+right
+run 8
+hold 2+right
+run 4
+hold 1+right
+run 4
+expect drift == 2 w1
+run 12
+screenshot shots/drift.ppm
+hold 1
+run 12
+expect drift == 0 w1
+expectpace 0

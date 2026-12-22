@@ -1,0 +1,25 @@
+symbols obj/game.noi
+run 60
+waituntil state == 2 2500 w1
+poke demo_route 6 w1
+waituntil leg == 1 4000 w1
+print stage w1
+print timer w1
+waituntil leg == 2 4000 w1
+print stage w1
+print timer w1
+waituntil leg == 3 4000 w1
+print stage w1
+print timer w1
+waituntil finished == 1 4000 w1
+print stage w1
+print timer w1
+print total_t
+print loops
+print hits w1
+print overs w1
+print close_calls w1
+print score
+print slowmax w1
+waituntil state == 5 1500 w1
+expectpace 0

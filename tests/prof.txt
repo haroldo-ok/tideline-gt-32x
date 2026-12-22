@@ -1,0 +1,10 @@
+symbols obj/game.noi
+run 60
+waituntil state == 2 2500 w1
+run 400
+print loops
+cgstart
+run 300
+cgstop
+cgdump /tmp/cg.out
+print loops

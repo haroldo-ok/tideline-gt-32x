@@ -1,0 +1,8 @@
+symbols obj/game.noi
+run 60
+waituntil state == 2 2500 w1
+waituntil pos > 60 2000
+print loops
+run 600
+print loops
+print slowmax w1
