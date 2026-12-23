@@ -1,0 +1,74 @@
+every 2
+run 30
+tap start
+expect state = 6
+tap down
+expect track = 1
+tap start
+expect state = 2
+hold gas
+run 230
+expect speed > 40000
+hold gas+left
+run 6
+print carx
+expect carx < -100
+hold brake+left
+run 2
+print carx
+print speed
+expect drift = 1
+shot shots/drift.ppm
+hold gas
+run 20
+expect drift = 0
+tap start
+expect paused = 1
+shot shots/pause.ppm
+run 30
+tap start
+expect paused = 0
+hold gas+right
+run 200
+expect carx > 1900
+shot shots/off.ppm
+hold right
+until state = 5 3000
+expect finished = 0
+expect timer = 0
+hold none
+run 40
+tap start
+run 5
+expect state = 8
+run 5
+tap start
+expect state = 1
+tap brake
+expect state = 8
+run 10
+shot shots/table.ppm
+run 230
+expect demo = 1
+expect state = 2
+run 100
+tap start
+expect state = 1
+echo full race then initials
+tap start
+tap start
+demo 1
+route 2
+until finished = 1 9000
+demo 0
+until state = 5 500
+run 40
+tap start
+expect state = 7
+expect hi_new = 0
+tap up
+tap gas
+shot shots/entry.ppm
+tap gas
+tap gas
+expect state = 8

@@ -1,0 +1,31 @@
+run 40
+shot shots/title.ppm
+tap start
+run 5
+shot shots/music.ppm
+tap start
+demo 1
+route 5
+run 20
+shot shots/a0.ppm
+run 260
+shot shots/a1.ppm
+run 200
+shot shots/a2.ppm
+until clip > 0 3000
+shot shots/a3.ppm
+until leg = 1 3000
+run 300
+shot shots/a4.ppm
+until leg = 2 3000
+run 330
+shot shots/a5.ppm
+until leg = 3 3000
+run 300
+shot shots/a6.ppm
+until finished = 1 3000
+shot shots/a7.ppm
+demo 0
+until state = 5 500
+run 10
+shot shots/res.ppm

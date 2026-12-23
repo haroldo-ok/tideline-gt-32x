@@ -1,0 +1,50 @@
+diff --git a/cpu/sh2/mame/sh2pico.c b/cpu/sh2/mame/sh2pico.c
+index 8e18cad..e9bcaa6 100644
+--- a/cpu/sh2/mame/sh2pico.c
++++ b/cpu/sh2/mame/sh2pico.c
+@@ -105,6 +105,29 @@ static unsigned int op_refs[0x10000];
+ # define rlog2(...)
+ #endif
+ 
++
++#include <stdlib.h>
++/* profiling build: PC histogram + a rough SH-2 cache / bus wait-state model (4 KB, 4-way, 16-byte lines) */
++unsigned int prof_hist[2][0x40000],prof_rom[2][0x200000];static unsigned tagc[2][64][4];static unsigned char lru[2][64];int prof_wait=-1;
++static void waits(SH2*sh2,unsigned a,int wr,int sz){int c=sh2->is_slave,w=0;unsigned reg=(a>>24)&0xFF;
++  if(prof_wait<0)prof_wait=getenv("WAITS")!=0;if(!prof_wait)return;
++  if(reg==0xC0||reg==0xFF||reg==0x60)return;
++  if(!(a>>29)&&!wr){unsigned l=a>>4;int s=l&63,k;for(k=0;k<4;k++)if(tagc[c][s][k]==l+1)return;k=lru[c][s]++&3;tagc[c][s][k]=l+1;w=(reg&0x1F)==6?12:(reg&0x1F)==2?48:30;}
++  else switch(reg&0x1F){case 6:w=wr?1:7;break;case 2:w=sz==4?14:7;break;case 4:w=wr?(sz==4?3:1):(sz==4?12:7);break;case 0:w=3;break;}
++  sh2->icount-=w;}
++void prof_purge(int c){memset(tagc[c],0,sizeof tagc[c]);}
++static UINT8 RB_(SH2*s,unsigned a){waits(s,a,0,1);return RB(s,a);}
++static UINT16 RW_(SH2*s,unsigned a){waits(s,a,0,2);return RW(s,a);}
++static UINT32 RL_(SH2*s,unsigned a){waits(s,a,0,4);return RL(s,a);}
++static void WB_(SH2*s,unsigned a,unsigned d){if(a==0xFFFFFE92&&(d&0x10))prof_purge(s->is_slave);waits(s,a,1,1);WB(s,a,d);}
++static void WW_(SH2*s,unsigned a,unsigned d){waits(s,a,1,2);WW(s,a,d);}
++static void WL_(SH2*s,unsigned a,unsigned d){waits(s,a,1,4);WL(s,a,d);}
++#define RB RB_
++#define RW RW_
++#define RL RL_
++#define WB WB_
++#define WW WW_
++#define WL WL_
+ #include "sh2.c"
+ 
+ #ifndef DRC_CMP
+@@ -120,6 +143,7 @@ int sh2_execute_interpreter(SH2 *sh2, int cycles)
+ 
+ 	do
+ 	{
++		int ic0=sh2->icount;
+ 		if (sh2->delay)
+ 		{
+ 			sh2->ppc = sh2->delay;
+@@ -168,6 +192,7 @@ int sh2_execute_interpreter(SH2 *sh2, int cycles)
+ 		}
+ 
+ 		sh2->icount--;
++		{unsigned a=sh2->ppc,q=(ic0-sh2->icount);if(q<2000){if((a>>24&0x1F)==6)prof_hist[sh2->is_slave][a&0x3FFFF]+=q;else if((a>>24&0x1F)==2)prof_rom[sh2->is_slave][a&0x1FFFFF]+=q;}}
+ 
+ 		if (sh2->test_irq && !sh2->delay)
+ 		{

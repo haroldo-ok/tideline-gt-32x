@@ -1,0 +1,22 @@
+echo hands off: title, table, demo drive to the end, back to title; twice
+cost
+until state = 8 2000
+until state = 2 1000
+until leg = 1 5000
+run 900
+shot d1
+until leg = 2 5000
+run 900
+shot d2
+until leg = 3 5000
+run 900
+shot d3
+until finished = 1 5000
+print stage
+until state = 1 900
+report
+until state = 2 3000
+until finished = 1 9000
+print stage
+until state = 1 900
+report

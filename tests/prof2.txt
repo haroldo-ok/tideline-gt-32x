@@ -1,0 +1,8 @@
+run 100
+tap start
+tap start
+hold b
+run 500
+prof0
+fps 300
+prof1

@@ -1,28 +1,29 @@
-# Tideline GT (Sega Master System)
+# Tideline GT 32X
 
-An original branching-route coastal racer. Its name, car, courses, artwork and tunes were made for this
-project; nothing is taken from another game.
+A real-time 3D port of Tideline GT (Sega Master System) to the Sega 32X. `rom/TidelineGT.32x` is the 2 MB cartridge image.
 
-**Controls:** left/right steer, 1 accelerate, 2 brake, PAUSE pauses.
-Tap brake while steering at speed to drift. Pass traffic closely for a speed boost.
-Steer left or right of the sign at each fork to pick the next course. 7 courses, 8 routes, 2 endings.
+**Controls:** left/right steer, B or C (or up) accelerate, A or down brake, Start pauses.
+Tap brake while steering at speed to drift. Steer left or right of the sign at each fork.
 
-**Menus:** button 1 on the title opens the music menu (4 tunes or engine only, with preview); button 2 shows
-the Best Tideliners table. Top-eight scores ask for initials and are kept in battery-backed cartridge RAM.
-The starter names in the table are made up.
+## What uses which chip
+- **Master SH-2** - rules, menus, 3D transform, polygon list for the next frame, then half the fill and the HUD.
+- **Slave SH-2** - fills the other half of the picture (bands from the top while the master works up from the bottom),
+  and mixes stereo sound in the DMA-end interrupt: engine, skid, crash, rough road, boost, traffic passing left or right.
+- **32X VDP** - 320x224, 256 colours, double buffered; the overwrite window does the see-through menu panels.
+- **68000** - runs from work RAM: pad, six-channel FM + PSG versions of the original tunes, battery-backed records.
 
-## How it works
-- `tools/world.c` builds each course from 3D polygons and renders every camera step.
-- `tools/cars.c` models the vehicles and title scene in 3D and renders the sprites.
-- `tools/enc.cpp` turns the frames into tile and name-table updates that fit the console's bandwidth.
-- `src/video.s` plays that stream; the car's position picks the frame, so driving controls the picture.
-- `src/main.c` is the game. `tools/music.py` holds the tunes.
+A governor shortens the draw distance (`detail` 0..3) if frames take longer than two vertical blanks.
 
-## Build
-Needs gcc, g++, python3 + numpy, SDCC 4.2+ and devkitSMS in `~/.devkitsms`.
-`sh data.sh` renders and encodes everything, then `sh build.sh` makes `TidelineGT.sms`.
-Tests: `smstest TidelineGT.sms tests/route0.txt` (run after a build).
+## Build and test
+    make                                  # needs Chilly Willy's 32XDK 20220418 in /opt/toolchains/sega
+    sh host/all.sh                        # the same game core on the desktop, with sanitizers
+    gcc -O2 -w -o obj/harness tests/harness.c -ldl
+    obj/harness picodrive_libretro.so rom/TidelineGT.32x tests/play.txt shots
+    obj/harness picodrive_libretro.so rom/TidelineGT.32x tests/attract.txt shots
+`tests/profile.sh` and the "cache/bus estimate" need a PicoDrive build with extra counters (tests/picodrive-profile.patch).
 
 ## Not verified
-Real hardware, 50 Hz consoles, other emulators, and how the music sounds by ear.
-The ROM is 4 MB, so it needs an emulator or flash cartridge that supports that size.
+Real hardware. PicoDrive does not model the SH-2 cache, so timing there is optimistic. Not tuned for 50 Hz consoles
+(the game runs about a sixth slower). Nobody has judged the music and sound balance by ear.
+
+Start-up code and register map adapted from haroldo-ok/hexgl-32x (MIT, see mars/LICENSE-startup.txt).

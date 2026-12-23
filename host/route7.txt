@@ -1,0 +1,23 @@
+every 3
+run 5
+tap start
+tap start
+demo 1
+route 7
+until state = 2 10
+until leg = 1 3000
+expect stage = 2
+print timer
+until leg = 2 3000
+expect stage = 4
+print timer
+until leg = 3 3000
+expect stage = 6
+print timer
+until finished = 1 3000
+print total_t
+print timer
+print hits
+print close_calls
+print score
+until state = 1 600

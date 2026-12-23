@@ -1,0 +1,86 @@
+echo boot, music menu, race, pause, drift, all four stages, result, initials, save, RESET
+run 150
+until state = 1 60
+wav a_title
+run 600
+wavend
+shot r_title
+tap start
+until state = 6 60
+tap down
+run 30
+shot r_music
+tap up
+tap start
+until state = 2 60
+run 60
+shot r_count
+run 100
+cost
+drive -400 until speed > 220 900
+shot r_race
+wav a_race
+drive 1330 until clip > 0 5000
+until clip = 2 60
+drive 1330 until leg = 1 3000
+until stage = 2 60
+wavend
+print timer
+drive -400 until speed > 200 900
+hold a+left
+run 6
+hold b+left
+run 12
+shot r_drift
+wav a_drift
+run 40
+wavend
+hold none
+tap start
+run 20
+shot r_pause
+run 30
+print seq
+tap start
+drive -1330 until clip > 0 5000
+until clip = 1 60
+shot r_fork
+drive 0 until leg = 2 3000
+until stage = 3 60
+print timer
+run 1
+drive 900 until clip > 0 5000
+shot r_town
+drive 900 until leg = 3 3000
+until stage = 6 60
+print timer
+drive 0 until speed > 220 900
+shot r_city
+drive 0 until finished = 1 6000
+shot r_finish
+report
+until state = 5 900
+run 90
+shot r_result
+tap start
+until state = 7 60
+tap up
+tap b
+tap down
+tap b
+tap b
+until state = 8 60
+run 20
+shot r_table
+sram
+reset
+run 200
+until state = 1 200
+shot r_reset
+expect polys > 200
+tap a
+until state = 8 60
+run 20
+shot r_table2
+tap start
+until state = 1 60

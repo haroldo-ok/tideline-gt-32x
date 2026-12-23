@@ -1,0 +1,20 @@
+run 120
+shot boot0
+print state
+print seq
+fps 120
+until state = 1 100
+tap start
+until state = 6 60
+shot boot1
+tap start
+until state = 2 60
+run 60
+shot boot2
+hold b
+run 240
+shot boot3
+fps 120
+expect speed > 150
+run 100
+shot boot4
