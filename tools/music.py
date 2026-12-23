@@ -65,8 +65,20 @@ Mc=[('E2','G3','B3'),('D2','F#3','A3'),('C2','E3','G3'),('B1','D3','F#3')];Oc=[(
 # --- title: slow drift
 Tl=L("D5:6 B4:2 G4:8  E5:6 D5:2 C5:8  B4:6 C5:2 D5:4 G5:4  F#5:8 A4:8");Tc=[('G1','B2','D3'),('C2','E3','G3'),('G1','B2','D3'),('D2','F#3','A3')]
 F=L("G4:2 B4:2 D5:2 G5:6 F#5:2 G5:2  A5:4 F#5:4 G5:8");Fc=[('G1','B2','D3'),('G1','B2','D3')]
+# --- "Sunday Harbor": easygoing, C major
+H=L("G4:4 A4:2 C5:6 -:4  A4:4 G4:2 E4:6 -:4  F4:3 A4:3 C5:4 A4:2 F4:4  G4:6 D4:2 F4:4 G4:4")
+I=L("E5:4 D5:4 C5:6 A4:2  B4:4 G4:4 E4:8  A4:2 C5:4 F5:4 E5:2 C5:4  D5:8 B4:4 -:4")
+Hc=[('C2','E3','G3'),('A1','C3','E3'),('F2','A3','C4'),('G1','B2','D3')];Ic=[('C2','E3','G3'),('E2','G3','B3'),('F2','A3','C4'),('G1','B2','D3')]
+D3=["k...h.h.s...h.h.","k...h.k.s...h.hh"]
+# --- "Redline Mirage": fast and tense, D minor
+Q=L("D5:2 -:2 D5:2 F5:4 E5:2 C5:4  A4:4 C5:2 D5:6 -:4  Bb4:2 -:2 Bb4:2 D5:4 F5:2 D5:4  C#5:6 E5:4 A4:2 -:4")
+U=L("G5:4 F5:2 E5:2 D5:8  F5:4 E5:2 D5:2 C5:8  Bb4:4 C5:4 D5:4 G5:4  E5:6 C#5:6 A4:4")
+Qc=[('D2','F3','A3'),('F2','A3','C4'),('Bb1','D3','F3'),('A1','C#3','E3')];Uc=[('G1','Bb2','D3'),('F2','A3','C4'),('Bb1','D3','F3'),('A1','C#3','E3')]
+D4=["k.hhs.hhk.hhs.hk","k.hhs.hhkkhhs.ss"]
 SONGS=[song(8,Tl+Tl,Tc+Tc,["................"]*4+["h...h...h...h..."]*4,bassp='x...x.x.'),
  song(7,A+A+B+A,Ac+Ac+Bc+Ac,D1,bassp='x.xox.x5'),
  song(7,M+M+O+M,Mc+Mc+Oc+Mc,D2,bassp='xx.xo.x.'),
- song(8,F,Fc,["k...k...k.k.s.s."],loop=False)]
+ song(8,F,Fc,["k...k...k.k.s.s."],loop=False),
+ song(8,H+H+I+H,Hc+Hc+Ic+Hc,D3,bassp='x..x5.x.'),
+ song(6,Q+Q+U+Q,Qc+Qc+Uc+Qc,D4,bassp='xxoxxxo5')]
 if __name__=='__main__':print([len(x) for x in SONGS])

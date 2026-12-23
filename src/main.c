@@ -10,7 +10,7 @@ u8 ram_code[112];u8 up_buf[1040];u8 combo_tab[2048];u8 cur_bank;u16 cur_ptr;
 u16 mul8(u8 a,u8 b);void video_init(void);void video_upload(void);void video_commit(void);
 
 /* ---- sound: register-log music + engine + effects, all from one line interrupt */
-volatile u8 vb;static u8 mus_bank;static const u8*mus_ptr;static const u8*mus_start;u8 mus_on;
+volatile u8 vb;static u8 mus_bank;static const u8*mus_ptr;static const u8*mus_start;u8 mus_on,mus_want;
 volatile u8 eng_on;volatile u16 eng_per;u8 sfx,sfx_t,sfx_new;u8 bleep,bleep_t;
 enum{SFX_NONE,SFX_SKID,SFX_HIT,SFX_ROUGH};
 static void frame_isr(void){vb++;}
@@ -25,7 +25,8 @@ static void line_isr(void){
   if(bleep_t){bleep_t--;PSG=0x80;PSG=bleep;PSG=bleep_t?0x92:0x9F;}
 }
 static void quiet(void){PSG=0x9F;PSG=0xBF;PSG=0xDF;PSG=0xFF;}
-static void play(u8 n){__asm__("di");mus_bank=song_bank[n];mus_ptr=mus_start=(const u8*)song_ptr[n];mus_on=1;quiet();__asm__("ei");}
+static void play(u8 n){__asm__("di");mus_bank=song_bank[n];mus_ptr=mus_start=(const u8*)song_ptr[n];mus_on=1;mus_want=1;quiet();__asm__("ei");}
+static void hush(void){mus_on=0;mus_want=0;quiet();}
 static void fx(u8 k,u8 t){if(sfx_t&&sfx==SFX_HIT&&k!=SFX_HIT)return;if(sfx!=k||!sfx_t)sfx_new=1;sfx=k;sfx_t=t;}
 static void beep(u8 p,u8 t){bleep=p;bleep_t=t;}
 
@@ -42,7 +43,7 @@ static void num(u16 v,u8 w){char*d=nb;const u16*p=p10+(5-w);do{u16 t=*p++;u8 c='
 
 /* ---- game state (globals so the test harness can read them) */
 u8 state,leg,stage,clip;u16 pos;u16 posf;u16 speed;s16 carx;s8 steer;u8 pose,poseshown,pool,drift,offroad,finished;
-u8 timer,timer_f;u16 score;u8 score_f;u8 boost,shake,ticks,overs,close_calls,hits,late,demo;u16 total_t;u8 route[4];u8 keys,okeys;u8 slowmax;u16 loops;s16 lane;u8 demo_route;
+u8 timer,timer_f;u16 score;u8 score_f;u8 boost,shake,ticks,overs,close_calls,hits,late,demo;u16 total_t;u8 route[4];u8 keys,okeys;u8 slowmax;u16 loops;s16 lane;u8 demo_route,forks,track,idx,cur;
 u8 msg_t;static const char*msg_s;static u8 msg_dirty;
 #define TN 3
 typedef struct{s16 d;s16 x;u8 v;u8 kind;u8 vis;s8 lx;s16 px;u8 py,phw;}Tr;Tr tr[TN];
@@ -81,7 +82,7 @@ static u8 project(s16 d,s8 x){u8 m,i,f;const u8*r;s16 a,b;u8 h;
   a=r[0]|(r[1]<<8);b=r[4]|(r[5]<<8);
   px=a;py=r[2];h=r[3];
   if(f){b-=a;if(b<0){b=-b;px-=(u8)(mul8(b>255?255:(u8)b,f)>>8);}else px+=(u8)(mul8(b>255?255:(u8)b,f)>>8);
-    py-=(u8)(mul8(r[2]-r[6],f)>>8);h-=(u8)(mul8(r[3]-r[7],f)>>8);}
+    if(r[2]>r[6])py-=(u8)(mul8(r[2]-r[6],f)>>8);if(r[3]>r[7])h-=(u8)(mul8(r[3]-r[7],f)>>8);}
   phw=h;
   side(x,h);return 1;}
 static const u8 tw[5]={2,2,3,4,5},th[5]={1,1,1,2,2},tt[5]={0,4,8,14,30};
@@ -115,7 +116,7 @@ static void hud(void){ /* one field per tick keeps the VBlank budget flat */
    case 3:if(msg_dirty){msg_dirty=0;fill(2,2,28);if(msg_t){ctext(2,msg_s);}}break;}
   if(++hudp>3)hudp=0;}
 static u8 kmh_n[4];
-static void hud_static(void){text(1,0,"TIME");text(9,0,"SCORE");text(28,0,"KPH");fill(21,0,4);fill(0,1,32);fill(0,2,32);}
+static void hud_static(void){text(1,0,"TIME");text(9,0,"SCORE");text(28,0,"KPH");num(timer,2);text(6,0,nb);num(0,5);text(15,0,nb);num(0,3);text(24,0,nb);fill(21,0,4);fill(0,1,32);fill(0,2,32);}
 
 /* ---- simulation: one tick = 1/30 s */
 static void sim(void){u8 i,v8,maxv,dir;s16 dx,push,lim;s8 want=0,k;u16 v2;
@@ -163,13 +164,13 @@ static u8 speed_seq;
 /* returns 0 = keep going, 1 = tunnel (next leg), 2 = finished */
 static u8 advance(void){if(posf<256)return 0;posf-=256;
   if(pos+1>=C->n){posf=0;if(clip)return 1;if(stage>=5)return 2;
-    route[leg]=carx>0;setclip(carx>0?2:1);readrec();video_upload();return 3;}
+    route[leg]=carx>0;forks=leg+1;setclip(carx>0?2:1);readrec();video_upload();return 3;}
   pos++;readrec();video_upload();return 3;}
 
 static u8 play_step(void){u8 r,dv;static u8 pend;loops++;
   okeys=keys;keys=SMS_getKeysStatus();
   if(SMS_queryPauseRequested()){SMS_resetPauseRequest();mus_on=0;eng_on=0;quiet();SMS_waitForVBlank();ctext(2,"PAUSED");
-    while(!SMS_queryPauseRequested())SMS_waitForVBlank();SMS_resetPauseRequest();SMS_waitForVBlank();fill(2,2,28);mus_on=1;eng_on=1;last_vb=vb;}
+    while(!SMS_queryPauseRequested())SMS_waitForVBlank();SMS_resetPauseRequest();SMS_waitForVBlank();fill(2,2,28);mus_on=mus_want;eng_on=1;last_vb=vb;}
   sim();
   r=advance();
   if(!finished&&stage>=5&&pos>=clips[stage][0].n-64){finished=1;addscore((u16)timer*50);say("FINISH!",200);fx(SFX_SKID,20);}
@@ -194,18 +195,79 @@ static void title_screen(void){u16 i;const u8*m;u8 t=0;
   eng_on=0;SMS_displayOff();SMS_mapROMBank(TITLE_A_BANK);SMS_loadTiles(TITLE_A,0,TITLE_NA*32);SMS_mapROMBank(TITLE_B_BANK);SMS_loadTiles(TITLE_B,296,TITLE_NB*32);
   SMS_mapROMBank(FONT_BANK);SMS_loadTiles(FONT,FT,1280);
   SMS_mapROMBank(TITLE_MAP_BANK);m=TITLE_MAP;SMS_setNextTileatXY(0,0);for(i=0;i<768;i++){SMS_setTile(m[0]|(m[1]<<8));m+=2;}
-  sprites_off();SMS_loadBGPalette(titlepal);SMS_displayOn();play(0);}
-static void title_loop(void){u8 k,t=0;u16 idle=0;SMS_waitForVBlank();
+  sprites_off();SMS_mapROMBank(TRAF_BANK);SMS_loadTiles(TRAF+256,440,192);
+  SMS_loadSpritePalette(sprpal);SMS_loadBGPalette(titlepal);SMS_displayOn();}
+
+/* ---- menus drawn over the title picture's sky; a small rendered car is the cursor */
+static u8 tint; /* the ending's palette is showing */
+static u8 press(void){okeys=keys;keys=SMS_getKeysStatus();return keys&~okeys;}
+static void panel(void){static u8 y;for(y=0;y<13;y++){SMS_waitForVBlank();fill(0,y,32);}SMS_waitForVBlank();fill(14,13,5);SMS_waitForVBlank();SMS_setBGPaletteColor(14,finished&&(state==5||tint)?(stage==5?RGB(2,3,3):RGB(0,1,1)):RGB(0,2,0));}
+static void cursor(u8 x,u8 row){u8 c,y=(row<<3)-6;if(ticks&16)y++;SMS_initSprites();if(row)for(c=0;c<3;c++)SMS_addSprite(x+(c<<3),y,184+(c<<1));SMS_finalizeSprites();}
+static void show(void){SMS_waitForVBlank();UNSAFE_SMS_copySpritestoSAT();ticks++;}
+/* 0 = timed out, else the button that was newly pressed */
+static u8 title_loop(void){u8 k,t=0;u16 idle=0;SMS_waitForVBlank();keys=0xFF;
   for(;;){SMS_waitForVBlank();if(!(t&31)){if(t&32)ctext(1,"                ");else ctext(1,"PRESS BUTTON 1");}t++;rnd();
-    k=SMS_getKeysStatus();if(t>8||idle)if(k&PORT_A_KEY_1){demo=0;break;}
-    if(++idle>1500){demo=1;demo_route=rnd();break;}}}
+    k=press();if(k&(PORT_A_KEY_1|PORT_A_KEY_2))return k;
+    if(++idle>900)return 0;}}
+static const u8 trk[4]={1,2,4,5};
+static const char*const trk_name[5]={"SALT SPRAY","LANTERNS OUT","SUNDAY HARBOR","REDLINE MIRAGE","ENGINE ONLY"};
+static void play_track(void){if(demo)play(1);else if(track<4)play(trk[track]);else hush();}
+static u8 music_select(void){u8 i,k;state=6;panel();ctext(1,"CHOOSE YOUR MUSIC");
+  for(i=0;i<5;i++){SMS_waitForVBlank();text(11,3+(i<<1),trk_name[i]);}
+  play_track();keys=0xFF;
+  for(;;){cursor(48,3+(track<<1));show();rnd();k=press();
+    if(k&PORT_A_KEY_UP){track=track?track-1:4;play_track();}
+    if(k&PORT_A_KEY_DOWN){track=track<4?track+1:0;play_track();}
+    if(k&PORT_A_KEY_2){sprites_off();return 0;}
+    if(k&PORT_A_KEY_1){beep(6,8);sprites_off();return 1;}}}
+
+/* ---- Best Tideliners: eight records in RAM, mirrored to battery-backed cartridge RAM */
+#define NHI 8
+typedef struct{char n[3];u16 score;u16 secs;u8 route;}Hi; /* route: bits 0-2 right turns, bits 4-5 forks passed */
+Hi hi[NHI];u8 hi_new,hi_saved;
+static const char dn[]="TIDSUNWAVBAYREEFOXKAILUZ";
+static const u8 ds[NHI]={109,112,114,117,96,92,71,68};
+static const u8 dr[NHI]={0x35,0x32,0x37,0x30,0x23,0x20,0x11,0x10};
+static u16 sum(void){const u8*p=(const u8*)hi;u16 c=0x1D67;u8 i;for(i=0;i<sizeof hi;i++)c=(c<<1)+(c>>15)+*p++;return c;}
+static void hi_store(void){u16 c=sum();u8*d=SMS_SRAM; /* interrupts off: the music player also uses slot 2 */
+  __asm__("di");SMS_enableSRAM();d[0]='T';d[1]='G';d[2]='T';d[3]='1';d[4]=c;d[5]=c>>8;memcpy(d+8,hi,sizeof hi);SMS_disableSRAM();__asm__("ei");}
+static void hi_load(void){const u8*d=SMS_SRAM;u16 c;u8 i,ok;
+  __asm__("di");SMS_enableSRAM();ok=d[0]=='T'&&d[1]=='G'&&d[2]=='T'&&d[3]=='1';c=d[4]|((u16)d[5]<<8);memcpy(hi,d+8,sizeof hi);SMS_disableSRAM();__asm__("ei");
+  hi_saved=ok&&c==sum();if(hi_saved)return;
+  for(i=0;i<NHI;i++){memcpy(hi[i].n,dn+i*3,3);hi[i].score=5000-(u16)i*500;hi[i].secs=ds[i];hi[i].route=dr[i];}hi_store();}
+static u8 hi_rank(void){u8 i;for(i=0;i<NHI;i++)if(score>hi[i].score)break;return i;}
+static void hi_table(u8 mark){u8 i,j,y;static char s[4];Hi*h=hi;panel();ctext(1,"BEST TIDELINERS");
+  SMS_waitForVBlank();text(8,3,"NAME SCORE SECS ROUTE");s[3]=0;
+  for(i=0;i<NHI;i++,h++){y=4+i;SMS_waitForVBlank();num(i+1,1);text(6,y,nb);memcpy(s,h->n,3);text(8,y,s);num(h->score,5);text(13,y,nb);num(h->secs,3);text(19,y,nb);
+    for(j=0;j<3;j++)s[j]=j<(h->route>>4)?((h->route>>j)&1?'R':'L'):'-';text(24,y,s);}
+  (void)mark;}
+/* returns 1 when button 1 was pressed, 0 on time-out */
+static u8 hi_screen(u8 mark,u16 wait){u8 k;state=8;hi_table(mark);keys=0xFF;
+  for(;;){cursor(16,mark<NHI?4+mark:0);show();k=press();if(k&(PORT_A_KEY_1|PORT_A_KEY_2)){sprites_off();return 1;}if(wait&&!--wait){sprites_off();return 0;}}}
+static void hi_entry(void){u8 i,k,rep=0,r=hi_rank();char c;Hi*h;static char s[2];if(r>=NHI){hi_new=NHI;return;}hi_new=r;state=7;
+  for(i=NHI-1;i>r;i--)memcpy(&hi[i],&hi[i-1],sizeof(Hi));
+  h=&hi[r];h->score=score;h->secs=total_t/60;h->route=forks<<4;for(i=0;i<forks;i++)if(route[i])h->route|=1<<i;h->n[0]=h->n[1]=h->n[2]='A';
+  panel();ctext(1,"BEST TIDELINERS");SMS_waitForVBlank();ctext(3,"NEW RECORD! RANK  ");num(r+1,1);text(24,3,nb);
+  SMS_waitForVBlank();ctext(5,"ENTER YOUR INITIALS");SMS_waitForVBlank();ctext(11,"UP/DOWN LETTER");SMS_waitForVBlank();ctext(12,"1 NEXT  2 BACK");
+  s[1]=0;cur=0;keys=0xFF;ticks=0;
+  for(;;){cursor(76+(cur<<5),9);show();
+    for(i=0;i<3;i++){s[0]=i>cur?'-':(i==cur&&(ticks&24)==24)?' ':h->n[i];text(11+(i<<2),7,s);}
+    k=press();if(keys&(PORT_A_KEY_UP|PORT_A_KEY_DOWN)){if(++rep>18){rep=14;k|=keys&(PORT_A_KEY_UP|PORT_A_KEY_DOWN);}}else rep=0;
+    c=h->n[cur];
+    if(k&PORT_A_KEY_UP){c=c=='Z'?' ':c==' '?'A':c+1;ticks=0;beep(12,2);}
+    if(k&PORT_A_KEY_DOWN){c=c=='A'?' ':c==' '?'Z':c-1;ticks=0;beep(12,2);}
+    h->n[cur]=c;
+    if(k&(PORT_A_KEY_2|PORT_A_KEY_LEFT)){if(cur)cur--;ticks=0;}
+    if(k&(PORT_A_KEY_1|PORT_A_KEY_RIGHT)){beep(6,6);ticks=0;if(cur<2)cur++;else if(k&PORT_A_KEY_1)break;}
+  }
+  sprites_off();hi_store();}
 
 static void race(void){u8 r,i;
   SMS_displayOff();load_common();hero_load(4,0);for(i=0;i<24;i++)fill(0,i,32);
-  leg=0;posf=0;speed=0;carx=0;steer=0;pose=4;poseshown=4;pool=0;drift=0;offroad=0;finished=0;timer=46;timer_f=0;score=0;boost=0;shake=0;overs=0;close_calls=0;hits=0;total_t=0;msg_t=0;msg_dirty=0;slowmax=0;ticks=0;loops=0;lane=0;
+  leg=0;posf=0;speed=0;carx=0;steer=0;pose=4;poseshown=4;pool=0;drift=0;offroad=0;finished=0;timer=46;timer_f=0;score=0;boost=0;shake=0;overs=0;close_calls=0;hits=0;total_t=0;msg_t=0;msg_dirty=0;slowmax=0;ticks=0;loops=0;lane=0;forks=0;
   for(i=0;i<TN;i++)newcar(&tr[i],7000+i*4500);
   hud_static();enter_stage(0,1);SMS_loadSpritePalette(sprpal);build_sprites();SMS_waitForVBlank();UNSAFE_SMS_copySpritestoSAT();SMS_displayOn();
-  play(1);eng_per=900;eng_on=1;
+  play_track();eng_per=900;eng_on=1;
   if(!demo){static const char*const cd[3]={"3","2","1"};ctext(1,stage_name[0]);
     for(i=0;i<3;i++){SMS_waitForVBlank();ctext(2,cd[i]);beep(14,8);for(r=0;r<40;r++)SMS_waitForVBlank();}SMS_waitForVBlank();beep(7,20);say("GO!",30);}
   else ctext(1,"DEMO - PRESS 1");
@@ -216,17 +278,17 @@ static void race(void){u8 r,i;
       leg++;{u8 b=(leg<<1)-1+(clip==2);enter_stage(b,1);}
       timer+=leg==3?28:25;if(timer>99)timer=99;for(i=0;i<TN;i++)newcar(&tr[i],9000+i*4000);
       SMS_waitForVBlank();fill(0,1,32);ctext(1,stage_name[stage]);say("CHECKPOINT! TIME EXTENDED",60);beep(5,16);last_vb=vb;
-      if(leg==2)play(2);}
+      }
     if(r==2||(finished&&!speed)){state=3;break;}
     if(!timer&&!speed){state=4;break;}
   }}
-static void results(void){u8 y,t;SMS_waitForVBlank();eng_on=0;sprites_off();title_screen();state=5;
-  SMS_waitForVBlank();for(y=0;y<13;y++){SMS_waitForVBlank();fill(0,y,32);}
+static void results(void){u8 t;SMS_waitForVBlank();eng_on=0;sprites_off();title_screen();state=5;tint=1;
+  panel();
   /* two endings: dawn over the pass, or neon dusk */
   if(finished){play(3);ctext(1,stage==5?"AURORA PASS CONQUERED":"LANTERN CAUSEWAY CONQUERED");
     if(stage==5){SMS_waitForVBlank();SMS_setBGPaletteColor(13,RGB(3,3,3));SMS_setBGPaletteColor(11,RGB(2,3,3));SMS_setBGPaletteColor(10,RGB(2,2,3));}
     else{SMS_waitForVBlank();SMS_setBGPaletteColor(13,RGB(3,0,2));SMS_setBGPaletteColor(2,RGB(1,0,1));SMS_setBGPaletteColor(9,RGB(1,0,2));SMS_setBGPaletteColor(11,RGB(0,1,1));}}
-  else ctext(1,"OUT OF TIME - TRY AGAIN");
+  else{play(0);ctext(1,"OUT OF TIME - TRY AGAIN");}
   SMS_waitForVBlank();text(6,3,"SCORE");num(score,5);text(21,3,nb);
   SMS_waitForVBlank();text(6,4,"DRIVE TIME");num(total_t/60,3);text(23,4,nb);
   SMS_waitForVBlank();text(6,5,"OVERTAKES");num(overs+close_calls,3);text(23,5,nb);
@@ -241,7 +303,15 @@ void main(void){
   SMS_useFirstHalfTilesforSprites(0);SMS_setSpriteMode(SPRITEMODE_TALL);SMS_setBackdropColor(0);
   video_init();quiet();
   SMS_setFrameInterruptHandler(frame_isr);SMS_setLineInterruptHandler(line_isr);SMS_setLineCounter(150);SMS_enableLineInterrupt();
-  for(;;){state=0;title_screen();state=1;title_loop();race();if(state)results();}
+  hi_load();
+  for(;;){u8 k;state=0;title_screen();play(0);
+    for(;;){state=1;k=title_loop();
+      if(k&PORT_A_KEY_1){demo=0;if(music_select())break;}
+      else if(k){hi_screen(NHI,0);} /* button 2 looks at the table */
+      else if(!hi_screen(NHI,420)){demo=1;demo_route=rnd();break;}
+      title_screen();if(mus_ptr==0||!mus_on||k&PORT_A_KEY_1)play(0);}
+    race();
+    if(state&&!demo){results();hi_entry();hi_screen(hi_new,0);}tint=0;}
 }
 SMS_EMBED_SEGA_ROM_HEADER(9999,0);
 SMS_EMBED_SDSC_HEADER_AUTO_DATE(1,0,"Claude","Tideline GT","Original prerendered 3D coastal racer");

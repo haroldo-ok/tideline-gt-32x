@@ -99,7 +99,7 @@ c+=A('depth_lo',[dl(i/4) for i in range(256)])+A('depth_hi',[dl(i) for i in rang
 c+='const Clip clips[7][3]={'+','.join('{'+','.join('{%d,%d,%d,%d,%d}'%x for x in e)+'}' for e in st)+'};\n'
 c+='const char* const stage_name[7]={'+','.join('"%s"'%n for n in names)+'};\n'
 c+='const unsigned char combo_bank[7]={%s};const unsigned int combo_ptr[7]={%s};\n'%(','.join(str(x[0]) for x in cp),','.join(str(x[1]) for x in cp))
-c+='const unsigned char song_bank[4]={%s};const unsigned int song_ptr[4]={%s};\n'%(','.join(str(x[0]) for x in mus),','.join(str(x[1]) for x in mus))
+c+='const unsigned char song_bank[]={%s};const unsigned int song_ptr[]={%s};\n'%(','.join(str(x[0]) for x in mus),','.join(str(x[1]) for x in mus))
 open('gen/data.c','w').write(c)
 h='#ifndef DATA_H\n#define DATA_H\ntypedef struct{unsigned char bank;unsigned int ptr;unsigned char tbank;unsigned int tptr;unsigned int n;}Clip;\n'+'\n'.join(hdr)
 h+='''

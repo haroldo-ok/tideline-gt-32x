@@ -3,6 +3,9 @@ echo controller only: start, drive, drift, pause, crash out of time, results, ba
 run 90
 psglog /tmp/psg.log
 tap 1
+waituntil state == 6 100 w1
+run 30
+tap 1
 waituntil state == 2 400 w1
 hold 1
 run 330
@@ -36,7 +39,13 @@ hold none
 run 30
 tap 1
 run 10
+waituntil state == 8 200 w1
+run 60
+tap 1
 waituntil state == 1 200 w1
+run 30
+tap 1
+waituntil state == 6 100 w1
 run 30
 tap 1
 waituntil state == 2 500 w1

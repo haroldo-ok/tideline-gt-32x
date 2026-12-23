@@ -7,6 +7,10 @@ project; nothing is taken from another game.
 Tap brake while steering at speed to drift. Pass traffic closely for a speed boost.
 Steer left or right of the sign at each fork to pick the next course. 7 courses, 8 routes, 2 endings.
 
+**Menus:** button 1 on the title opens the music menu (4 tunes or engine only, with preview); button 2 shows
+the Best Tideliners table. Top-eight scores ask for initials and are kept in battery-backed cartridge RAM.
+The starter names in the table are made up.
+
 ## How it works
 - `tools/world.c` builds each course from 3D polygons and renders every camera step.
 - `tools/cars.c` models the vehicles and title scene in 3D and renders the sprites.

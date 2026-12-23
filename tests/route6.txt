@@ -21,5 +21,5 @@ print overs w1
 print close_calls w1
 print score
 print slowmax w1
-waituntil state == 5 1500 w1
+waituntil state == 1 1500 w1
 expectpace 0

@@ -1,6 +1,9 @@
 symbols obj/game.noi
 run 90
 tap 1
+waituntil state == 6 100 w1
+run 30
+tap 1
 waituntil state == 2 400 w1
 hold 1
 run 330
