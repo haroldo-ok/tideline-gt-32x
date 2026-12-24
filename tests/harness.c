@@ -200,7 +200,7 @@ static unsigned btn_id(const char *name)
 }
 
 static uint16_t*regs;static void*(*get_mem)(unsigned);static void(*do_reset)(void);static int tv[8];static long total;static FILE*wav;static int lo=999,cnt,sum,sec,sn,ls=-1;
-static void step(void){retro_run();total++;{int t=regs[0x2E/2];if(t==0xDEAD){printf("SH-2 CRASH at frame %ld\n",total);exit(9);}tv[(t>>12)&7]=t&0xFFF;
+static FILE*vid;static void step(void){retro_run();total++;if(vid)fwrite(rgb,1,fw*fh*3,vid);{int t=regs[0x2E/2];if(t==0xDEAD){printf("SH-2 CRASH at frame %ld\n",total);exit(9);}tv[(t>>12)&7]=t&0xFFF;
   if((t>>12)==5){int s=t&0xFFF;if(ls>=0){sec+=(s-ls)&0xFFF;}ls=s;}cnt++;if(++sn==60){sum+=sec;if(sec<lo)lo=sec;sec=sn=0;}}}
 static int var(const char*n){if(!strcmp(n,"state"))return tv[0]>>4;if(!strcmp(n,"leg"))return tv[0]&15;if(!strcmp(n,"stage"))return tv[1]>>4;if(!strcmp(n,"clip"))return tv[1]&15;if(!strcmp(n,"speed"))return tv[2];if(!strcmp(n,"carx"))return ((tv[3]^0x800)-0x800)*4;
   if(!strcmp(n,"timer"))return tv[4]>>1;if(!strcmp(n,"finished"))return tv[4]&1;if(!strcmp(n,"seq"))return tv[5];if(!strcmp(n,"detail"))return tv[6]>>8;if(!strcmp(n,"blocks"))return tv[6]&255;if(!strcmp(n,"polys"))return (tv[7]&0x7FF)*2;fprintf(stderr,"var %s\n",n);exit(2);}
@@ -257,6 +257,8 @@ int main(int argc, char **argv)
       else if(sscanf(line,"shot %63s",a)==1)write_ppm(outdir,a);
       else if(sscanf(line,"wav %63s",a)==1){char p[300];snprintf(p,300,"%s/%s.raw",outdir,a);wav=fopen(p,"wb");}
       else if(!strncmp(line,"wavend",6)){fclose(wav);wav=0;}
+      else if(!strncmp(line,"recend",6)){pclose(vid);vid=0;fclose(wav);wav=0;}
+      else if(!strncmp(line,"rec",3)){char p[900];snprintf(p,900,"%s -v error -y -f rawvideo -pix_fmt rgb24 -s %ux%u -r 59.92 -i - -c:v libx264 -preset ultrafast -qp 0 %s/v.mkv",getenv("FF"),fw,fh,outdir);vid=popen(p,"w");snprintf(p,300,"%s/v.raw",outdir);wav=fopen(p,"wb");}
       else if(!strncmp(line,"reset",5)){do_reset();}
       else if(sscanf(line,"until %63s %7s %d %d",a,o,&b,&n)==4){int c=0;while(n>0){int x=var(a);if(o[0]=='='?x==b:o[0]=='>'?x>b:x<b){if(++c>8)break;}else c=0;step();n--;}if(n<=0){printf("FAIL %d (%s=%d): %s",ln,a,var(a),line);fail++;char q[40];snprintf(q,40,"fail%d",ln);write_ppm(outdir,q);}}
       else if(sscanf(line,"expect %63s %7s %d",a,o,&b)==3){int x=var(a);if(!(o[0]=='='?x==b:o[0]=='>'?x>b:x<b)){printf("FAIL %d (%d): %s",ln,x,line);fail++;}}

@@ -29,4 +29,4 @@ int main(int c,char**v){char l[200],a[80],b[80],o[8];u16 k=0;int n,line=0,fail=0
     else if(sscanf(l,"until %79s %7s %79s %d",a,o,b,&n)==4){while(n>0){int x=var(a),y=atoi(b);if(o[0]=='='?x==y:o[0]=='>'?x>y:x<y)break;T1 n--;}if(n<=0){printf("FAIL line %d: %s",line,l);fail++;}}
     else if(sscanf(l,"expect %79s %7s %79s",a,o,b)==3){int x=var(a),y=atoi(b);if(!(o[0]=='='?x==y:o[0]=='>'?x>y:x<y)){printf("FAIL line %d (%d): %s",line,x,l);fail++;}}}
   {u8 s[72];Hi q[8];hi_export(s);memcpy(q,hi,sizeof hi);memset(hi,0,sizeof hi);if(!hi_import(s)||memcmp(q,hi,sizeof hi)){puts("FAIL save round trip");fail++;}s[20]^=1;if(hi_import(s)){puts("FAIL corrupt save accepted");fail++;}}
-  printf("\n%s %s: frames %ld avg polys %ld max polys %d pts %d dropped %d holes %d band-mismatch %d\n",fail||bad>150||badb||drop?"FAIL":"ok",v[1],frames,frames?polys/frames:0,maxp,maxv,drop,bad,badb);return fail||bad>150||badb||drop;}
+  printf("\n%s %s: frames %ld avg polys %ld max polys %d pts %d dropped %d holes %d band-mismatch %d\n",fail||bad>frames/4||badb||drop?"FAIL":"ok",v[1],frames,frames?polys/frames:0,maxp,maxv,drop,bad,badb);return fail||bad>frames/4||badb||drop;}

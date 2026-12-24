@@ -3,6 +3,7 @@
 /* portable fixed-point core: no OS, no float, no pointers in shared data */
 typedef unsigned char u8;typedef signed char s8;typedef unsigned short u16;typedef short s16;typedef unsigned int u32;typedef int s32;
 #define NPT 14
+#define MAXNODE 1088   /* longest stage with its forks; the bake step checks it */
 /* course node, 2.2 m apart. x,y,z Q8 metres; cs/sn Q14; u/h Q7 metres, outer left .. outer right */
 typedef struct{s32 x,y,z;s16 cs,sn;s16 u[NPT],h[NPT];u8 mat[13];s8 k;s8 g;u8 hw;u16 ofirst;u8 on;u8 dash;u16 mg;}Node;   /* mg bit j: cross-section point j is redundant (flat, same colour) */
 typedef struct{s16 org;u16 mesh;}Obj;            /* org: node offset of the model origin */

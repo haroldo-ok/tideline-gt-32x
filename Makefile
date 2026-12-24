@@ -4,10 +4,12 @@ SH := $(GENDEV)/sh-elf/bin/sh-elf-
 MD := $(GENDEV)/m68k-elf/bin/m68k-elf-
 ROM := rom/TidelineGT.32x
 CF := -m2 -mb -O2 -fomit-frame-pointer -fwrapv -ffreestanding -fno-asynchronous-unwind-tables -fno-common -DMARS -Wall -Wno-parentheses -Wno-misleading-indentation -Wno-unused-function
-OBJ := obj/crt0.o obj/fill.o obj/main.o obj/sound.o obj/render.o obj/game.o obj/course.o obj/font.o
+OBJ := obj/crt0.o obj/fill.o obj/main.o obj/sound.o obj/render.o obj/game.o obj/course.o obj/font.o obj/drums.o
 all: $(ROM)
 gen/course.c gen/font.c: tools/bake.c tools/bake.sh tools/mkcopies.sh
 	sh tools/bake.sh
+gen/drums.c: tools/drums.py
+	python3 tools/drums.py
 obj/fm.bin: tools/fmmusic.py tools/music.py
 	python3 tools/fmmusic.py
 obj/mdram.bin: md/main.c md/md.ld

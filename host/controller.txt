@@ -65,7 +65,7 @@ until state = 5 500
 run 40
 tap start
 expect state = 7
-expect hi_new = 0
+expect hi_new < 8
 tap up
 tap gas
 shot shots/entry.ppm

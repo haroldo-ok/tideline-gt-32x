@@ -24,7 +24,7 @@ static void sounds(void){static u8 qs,qx,qb,pz;static int skid,rough;volatile Sh
   if(G.sfx_seq!=qx){qx=G.sfx_seq;if(G.sfx==SFX_HIT)h->hit++;else if(G.sfx==SFX_SKID)skid=4;else if(G.sfx==SFX_ROUGH)rough=4;}
   if(G.beep_seq!=qb){qb=G.beep_seq;h->beep_len=G.beep_t*368;h->beep_inc=DIV(1361700000,G.beep_p?G.beep_p:1);h->beep++;}
   h->inc=DIV(111861*8,G.eng_per)*(195225/8*1);   /* Hz -> 32-bit phase step at 22 kHz */
-  h->evol=G.eng_on?26+(v>>3)+((G.keys&(K_B|K_C|K_UP))||G.demo?14:0):0;
+  h->evol=G.eng_on?17+(v>>4)+((G.keys&(K_B|K_C|K_UP))||G.demo?9:0):0;
   h->skid=skid&&!G.paused?44:0;h->rough=rough&&!G.paused?32:0;h->boost=G.boost&&G.eng_on?52:0;
   {int p=G.eng_on&&G.state==S_RACE?(v>60?G.pass_vol:0):0;h->passl=G.pass_pan<0?p:p>>2;h->passr=G.pass_pan<0?p>>2:p;}}
 int main(void){volatile Shared*h=SHR;int i,k,b=0,first=1,acc=0,curpal=-1,page,slow=0;u16 last,pad=0;u32 seq=0;

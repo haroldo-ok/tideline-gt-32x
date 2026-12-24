@@ -6,7 +6,6 @@
 DList dls[2];DList*volatile dlp=&dls[0];Cam cam;int detail;
 #define D (*D_)
 /* the current stage's course sits in RAM: cartridge reads are the slowest thing the SH-2 can do */
-#define MAXNODE 960
 static Node ncache[MAXNODE];static int cached=-1;
 static void load_stage(int s){const Stage*S=&stages[s];int n=S->total+(S->fork?194:0),i;const u32*a=(const u32*)(nodes+S->node);u32*b=(u32*)ncache;for(i=n*(int)sizeof(Node)/4;i;i--)*b++=*a++;cached=s;}
 const Node*node_at(int s,int b,int i){const Stage*S=&stages[s];const Node*N=ncache;if(s!=cached)load_stage(s);if(i<0)i=0;
@@ -153,7 +152,7 @@ void fill_band(const DList*L,u8*fb,int pitch,int band){const u16*o=L->bl[band],*
       if(lo<y0)lo=y0;if(hi>y1)hi=y1;ia=ib=t;ea=eb=-1;y=lo;row=fb+lo*pitch;
       while(y<hi){int e;
         #define NEXT(i,ed,x,m,step) if(ed<=y){const s16*a,*b;k=n;do{if(!k--)goto done;a=q[i];i step;b=q[i];ed=(b[1]+7)>>4;}while(ed<=y);\
-            {s32 dx=(b[0]-a[0])<<16,dy=b[1]-a[1],f,x0;DIVGO(dx,dy);e=(a[1]+7)>>4;f=(e<<4)+8-a[1];x0=(a[0]<<12)+0x8000;e=y-e;m=DIVGET(dx,dy);x=x0+(m>>4)*f;if(e)x+=m*e;}}  /* always from the edge's own first row, so bands agree */
+            {s32 dx=(b[0]-a[0])<<16,dy=b[1]-a[1],f,x0;if(dy<=0){dx=0;dy=1;}  /* strip folded over a crest */DIVGO(dx,dy);e=(a[1]+7)>>4;f=(e<<4)+8-a[1];x0=(a[0]<<12)+0x8000;e=y-e;m=DIVGET(dx,dy);x=x0+(m>>4)*f;if(e)x+=m*e;}}  /* always from the edge's own first row, so bands agree */
         NEXT(ia,ea,xa,ma,=ia+1==n?0:ia+1)
         NEXT(ib,eb,xb,mb,=ib?ib-1:n-1)
         e=ea<eb?ea:eb;if(e>hi)e=hi;

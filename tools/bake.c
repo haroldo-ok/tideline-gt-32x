@@ -43,6 +43,7 @@ static int flush(int ordered,int car){if(!nc)return -1;
 static float B0;static void f4(V a,V b,V c,V d,int l,int k){(void)k;V q[4]={a,b,c,d};poly(q,4,l,l,1);}
 #include "../gen/cars_cap.h"
 /* ---- objects */
+#define MAXNODE 1088
 static struct{int at,org,mesh;}ob[20000];static int nob;static int curI;
 static void emit(int i,int ordered){int m=flush(ordered,0);if(m<0)return;int o=(int)floorf(ms[m].zmin/2.2f);if(o<-3)o=-1;if(o>0)o=0;ob[nob].at=i+o<0?0:i+o;ob[nob].org=i;ob[nob++].mesh=m;}
 #include "../gen/world_cap.h"
@@ -113,6 +114,7 @@ int main(int c,char**v){(void)c;FILE*pf=fopen("gen/pal_in.txt","r");(void)v;stat
           tolocal(n);emit(curI,0);}
         if(j==BR-8){portal(n,b?1:-1);Cap k=cap[nc-1];memmove(cap+1,cap,(nc-1)*sizeof(Cap));cap[0]=k;tolocal(n);emit(curI,1);ob[nob-1].at=curI;}}
       for(int j=0;j<=BR-8;j++)outnode(&B[b][j],M+j,b);}
+    if(nnode-nb>MAXNODE){fprintf(stderr,"stage %d: %d nodes, raise MAXNODE\n",s,nnode-nb);return 1;}
     q+=sprintf(q,"{%d,%d,%d,%d,%d,%d,\"%s\"},\n",fork?M:M-20,fork,fork?BR-9:0,cnt,nb,0,S->name);}
   fprintf(fo,"};\nconst Stage stages[7]={\n%s};\n",st);fclose(fobj);
   fprintf(fo,"const Obj objs[]={\n");{FILE*f=fopen("gen/objs.inc","r");int ch;while((ch=fgetc(f))!=EOF)fputc(ch,fo);fclose(f);}fprintf(fo,"};\nconst Mesh meshes[]={\n");

@@ -11,17 +11,17 @@ static const u8 trk[4]={1,2,4,5};static void play_track(void){song(G.demo?1:G.tr
 static const char*const trk_name[5]={"SALT SPRAY","LANTERNS OUT","SUNDAY HARBOR","REDLINE MIRAGE","ENGINE ONLY"};
 static void newcar(Tr*t,int d){int q=rnd()&63;t->d=d;t->x=q<21?-1330:q<42?0:1330;t->v=96+(rnd()&63);t->kind=rnd()&7;t->dx=0;}
 /* ---- records */
-static void hi_default(void){static const char dn[]="TIDSUNWAVBAYREEFOXKAILUZ";static const u8 ds[8]={109,112,114,117,96,92,71,68},dr[8]={0x35,0x32,0x37,0x30,0x23,0x20,0x11,0x10};int i,j;
-  for(i=0;i<8;i++){for(j=0;j<3;j++)hi[i].n[j]=dn[i*3+j];hi[i].score=5000-i*500;hi[i].secs=ds[i];hi[i].route=dr[i];}}
+static void hi_default(void){static const char dn[]="TIDSUNWAVBAYREEFOXKAILUZ";static const u8 ds[8]={141,143,146,150,112,108,76,73},dr[8]={0x35,0x32,0x37,0x30,0x23,0x20,0x11,0x10};int i,j;
+  for(i=0;i<8;i++){for(j=0;j<3;j++)hi[i].n[j]=dn[i*3+j];hi[i].score=6500-i*650;hi[i].secs=ds[i];hi[i].route=dr[i];}}
 #define HISZ 72
 static u32 sum(const u8*b){u32 c=0x1D67;int i;for(i=8;i<HISZ;i++)c=((c<<1)|(c>>15&1))+b[i]&0xFFFF;return c;}
-void hi_export(u8*b){int i,j;u32 c;for(i=0;i<HISZ;i++)b[i]=0;b[0]='T';b[1]='G';b[2]='X';b[3]='1';for(i=0;i<8;i++){u8*d=b+8+i*8;for(j=0;j<3;j++)d[j]=hi[i].n[j];d[3]=hi[i].route;d[4]=hi[i].score>>8;d[5]=hi[i].score;d[6]=hi[i].secs>>8;d[7]=hi[i].secs;}c=sum(b);b[4]=c>>8;b[5]=c;}
-int hi_import(const u8*b){int i,j;u32 c=sum(b);if(b[0]!='T'||b[1]!='G'||b[2]!='X'||b[3]!='1'||b[4]!=(u8)(c>>8)||b[5]!=(u8)c)return 0;
+void hi_export(u8*b){int i,j;u32 c;for(i=0;i<HISZ;i++)b[i]=0;b[0]='T';b[1]='G';b[2]='X';b[3]='2';for(i=0;i<8;i++){u8*d=b+8+i*8;for(j=0;j<3;j++)d[j]=hi[i].n[j];d[3]=hi[i].route;d[4]=hi[i].score>>8;d[5]=hi[i].score;d[6]=hi[i].secs>>8;d[7]=hi[i].secs;}c=sum(b);b[4]=c>>8;b[5]=c;}
+int hi_import(const u8*b){int i,j;u32 c=sum(b);if(b[0]!='T'||b[1]!='G'||b[2]!='X'||b[3]!='2'||b[4]!=(u8)(c>>8)||b[5]!=(u8)c)return 0;
   for(i=0;i<8;i++){const u8*d=b+8+i*8;for(j=0;j<3;j++)hi[i].n[j]=d[j];hi[i].route=d[3];hi[i].score=d[4]<<8|d[5];hi[i].secs=d[6]<<8|d[7];}return 1;}
 /* ---- race */
 static void enter(int s){G.stage=s;G.clip=0;G.pos=0;G.fade=12;}
 static void race_start(void){int i;G.leg=G.posf=G.speed=G.carx=G.steer=G.drift=G.offroad=G.finished=G.timer_f=G.score=G.boost=G.shake=G.overs=G.close_calls=G.hits=G.total_t=G.msg_t=G.forks=G.lane=G.race_ticks=G.paused=0;
-  G.pose=64;G.timer=46;enter(0);for(i=0;i<TN;i++)newcar(&G.tr[i],7000+i*5000);G.state=S_RACE;G.eng_on=1;G.eng_per=900;G.count=G.demo?0:60;play_track();}
+  G.pose=64;G.timer=50;enter(0);for(i=0;i<TN;i++)newcar(&G.tr[i],7000+i*5000);G.state=S_RACE;G.eng_on=1;G.eng_per=900;G.count=G.demo?0:60;play_track();}
 static const Node*here(int o){const Stage*S=&stages[G.stage];return node_at(G.stage,G.clip?G.clip-1:-1,(G.clip?S->total-1:0)+G.pos+o);}
 static void sim(void){int i,j,v8=G.speed>>8,maxv,want=0,dx,push,lim,k,clipn;const Stage*S=&stages[G.stage];const Node*N=here(4);u16 keys=G.keys;
   clipn=G.clip?S->branch:S->n;k=N->k;
@@ -59,7 +59,7 @@ static void sim(void){int i,j,v8=G.speed>>8,maxv,want=0,dx,push,lim,k,clipn;cons
   G.posf+=v8;if(G.speed)G.score+=v8>>7;if(G.score>65535)G.score=65535;
   if(G.posf>=256){G.posf-=256;
     if(G.pos+1>=clipn){
-      if(G.clip){int b=(G.leg<<1)+1+(G.clip==2);G.leg++;enter(b);G.timer+=G.leg==3?28:25;if(G.timer>99)G.timer=99;for(i=0;i<TN;i++)newcar(&G.tr[i],9000+i*5000);say("CHECKPOINT! TIME EXTENDED",60);beep(5,16);}
+      if(G.clip){int b=(G.leg<<1)+1+(G.clip==2);G.leg++;enter(b);G.timer+=G.leg==3?37:36;if(G.timer>99)G.timer=99;for(i=0;i<TN;i++)newcar(&G.tr[i],9000+i*5000);say("CHECKPOINT! TIME EXTENDED",60);beep(5,16);}
       else if(S->fork){G.route[G.leg]=G.carx>0;G.forks=G.leg+1;G.clip=G.carx>0?2:1;G.pos=0;}
       else{G.speed=0;}}
     else G.pos++;}
