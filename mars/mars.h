@@ -19,7 +19,7 @@
 #define PURGE() (R8(0xFFFFFE92)=0x11)
 /* master -> slave, always used through UC() */
 typedef struct{
-  u32 seq,done;void*list;s32 page;const u8*pal;s32 mrow,srow;   /* raster job: slave takes bands from the top, master from the bottom */
+  u32 seq,done;void*list;s32 page;const u8*pal,*paint;s32 mrow,srow;const void*snap;s32 joined,hud;   /* raster job: slave takes bands from the top, master from the bottom */
   u32 ready;
   /* sound */
   s32 inc,evol,rough,skid,boost,passl,passr;u32 hit,beep;s32 beep_inc,beep_len;u32 blocks;}Shared;

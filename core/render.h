@@ -15,25 +15,31 @@ static inline s32 DIV(s32 a,s32 b){return a/b;}
 #endif
 #define SW 320
 #define SH 224
-#define MAXPOLY 1500
-#define MAXPT 7000
+#define MAXPOLY 1200
+#define MAXPT 5200
 /* One frame is transformed once into this list, then filled in horizontal bands.
    Bands never touch the same pixels, so each SH-2 can take one with no locking. */
-typedef struct{u16 pt;u8 n,col,lo,hi;}Poly;               /* lo..hi: rows touched, for quick band rejection */
+typedef struct{u16 pt;u8 n,col,lo,hi,top,pad;}Poly;               /* lo..hi: rows touched, for quick band rejection */
 #define BSH 5                 /* log2 rows per band */
 #define NBAND (SH>>BSH)
-#define BCAP 1100
+#define BCAP 900
 typedef struct{Poly p[MAXPOLY];u16 bn[NBAND],bl[NBAND][BCAP];   /* per band: polygons in painter's order */
-  s16 xy[MAXPT][2];int np,nxy,dropped;int hor,cover;int panx;int stage;}DList; /* cover: rows from here down are hidden by terrain, skip the ground fill */
+  s16 xy[MAXPT][2];int np,nxy,dropped;int hor,cover;int panx;int stage,theme,paint;u8 gcol[5];}DList; /* cover: rows from here down are hidden by terrain, skip the ground fill */
 typedef struct{s32 x,y,z;}V3;
-typedef struct{s32 x,y,z;s32 cs,sn;int hor;int heading;}Cam;
-typedef struct{int idx;s32 u;int yaw;u8 mesh,branch,recol,on;s16 hop;}Car;    /* idx Q8 node position, u Q8 metres */
+typedef struct{s32 x,y,z;s32 cs,sn,pc,ps;int hor;int heading;}Cam;
+typedef struct{int idx;s32 u;int yaw;u8 mesh,branch,recol,on;s16 hop;}Car;   /* recol: paint swaps, see render.c */
+enum{RC_NONE,RC_BRAKE,RC_RED,RC_BLUE,RC_WHITE,RC_ORANGE};
+#define HOR0 112   /* horizon row on level ground */    /* idx Q8 node position, u Q8 metres */
 extern DList dls[2];extern DList*volatile dlp;extern Cam cam;extern int detail;  /* detail 0 best .. 3 */
 #define dl (*dlp)
-const Node*node_at(int stage,int b,int i);
+void render_init(void);const Node*node_at(int stage,int b,int i);
 void view_course(int stage,int branch,int idx,s32 u,int roll,Car*cars,int ncars,Car*hero,int eye);
 void draw_player(int stage,const Car*c);
 void puff(int stage,int branch,int idx,s32 u,s32 h,int r,int col);
+/* free camera, for the car showroom, the map and the endings */
+void scene_begin(int theme,int stage,int hor,s32 x,s32 y,s32 z,int heading,int pitch);
+void scene_mesh(int id,s32 x,s32 y,s32 z,int yaw,int lod,int recol);int scene_pt(s32 x,s32 y,s32 z,int*sx,int*sy);void scene_disc(s32 x,s32 y,s32 z,int r,int col);void scene_quad(int x0,int y0,int x1,int y1,int col);
+extern int mesh_half,hor_bias;int ground_col(int mat,int fog);
 void fill_band(const DList*L,u8*fb,int pitch,int band);
 /* 2D, drawn after the bands */
 void gtext(u8*fb,int pitch,int x,int y,const char*s,int sc,int col);

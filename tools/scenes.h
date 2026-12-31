@@ -1,0 +1,30 @@
+// route map and the two endings, after the Genesis version's pictures, as geometry the game can move a camera through
+struct PropT{float x,z;int yaw,mesh;};static vector<PropT> propsA,propsB;set<int> need[3];
+static int objid(const char*n){int k=0;for(size_t i=0;i<objs.size();i++){string q=objs[i].n;if(q.substr(0,6)=="PORTAL"||q=="BARN")continue;if(q==n)return k;k++;}fprintf(stderr,"no %s\n",n);exit(1);}
+static void chunk(const char*n,int sh){ // keep the order; split to what one mesh can hold
+  vector<Cap> a;a.swap(cap);vector<Mat> m;m.swap(capm);size_t i=0;while(i<a.size()){MeshO M;M.name=n;M.sh=sh;M.f=mf.size();M.v=mv.size();M.tab=otab.size();M.nf=0;M.z0=0;map<array<int16_t,3>,int> vid;int base=ord_.size();
+    for(;i<a.size()&&M.nf<250&&vid.size()<240;i++){Pol p={a[i].p,m[i],1,norm(fnorm(a[i].p)),0};Face g={};g.n=p.p.size();g.mat=matid(p);M.mats.insert(g.mat);for(int k=0;k<g.n;k++){V q=p.p[k]*(256.f/(1<<sh));array<int16_t,3> t={(int16_t)lrintf(q.x),(int16_t)lrintf(q.y),(int16_t)lrintf(q.z)};auto it=vid.find(t);if(it==vid.end()){it=vid.insert({t,(int)vid.size()}).first;mv.push_back(t);}g.v[k]=it->second;}mf.push_back(g);ord_.push_back(M.nf++);}
+    for(int k=0;k<48;k++)otab.push_back({0,(u16)M.nf});for(int l=0;l<3;l++)M.nv[l]=vid.size();ms.push_back(M);obase.push_back(base);wbase.push_back(0);}}
+static void scene_a(){eye=v3(0,5,-20); // a lookout under the aurora: valley and lake beyond the snow
+  put0();flat(46,650,-900,900,-900,900,0x283878,-7);flat(70,420,-30,90,-160,220,0x3868b0,-7);flat(80,300,-10,40,-20,100,0x58a0c8,-6.95f);
+  quad({-90,0,40},{90,0,40},{90,-7,46},{-90,-7,46},C(0x90a8d8,0,1));flat(-40,40,-90,90,-90,90,0xd0e4fc);for(int i=0;i<14;i++){float x=-46+(i*37)%92,z=-6+(i*23)%42;if(fabsf(x)<11)continue;flat(z,z+1.6f,x,x+7,x+1,x+5.5f,0xb4ccf0);}
+  flat(-40,26,-4.6f,4.6f,-4.6f,4.6f,0xb4ccf0);flat(-40,26,-4,4,-4,4,0x404860);flat(22,34,-9,9,-9,9,0x404860);for(int k=0;k<11;k++)flat(-18+k*4,-16+k*4,-.12f,.12f,-.12f,.12f,0xf0f0f8);
+  for(int i=-4;i<=4;i++){place(v3(i*2.1f,0,35));box(-.18f,.18f,0,1.1f,-.18f,.18f,C(0xc83028));}place(v3(0,0,0));quad({-8.6f,.65f,34.8f},{8.6f,.65f,34.8f},{8.6f,.9f,34.8f},{-8.6f,.9f,34.8f},C(0xf8f8ff,0,1));chunk("ending A",3);
+  static const float px[]={-9,-13,-19,10,14.5f,21,-28,29,-11,16,-36,38},pz[]={20,9,26,18,6,27,16,14,-4,34,30,32};for(int i=0;i<12;i++)propsA.push_back({px[i],pz[i],i*163&1023,objid(i&1?"PINE_SNOWB":"PINE_SNOW")});propsA.push_back({-6.8f,3,0,objid("CRYST_A")});propsA.push_back({7.8f,-1,0,objid("CRYST_B")});sort(propsA.begin(),propsA.end(),[](const PropT&a,const PropT&b){return a.z>b.z;});}
+static void scene_b(){eye=v3(2,5,-17); // the causeway at night
+  put0();flat(-40,900,-1200,1200,-1200,1200,0x181850,-3);for(int i=0;i<46;i++){unsigned h=(i+9)*2654435761u;h^=h>>12;float z=260-i*5.0f,x=-z*.75f+(h>>9)%(int)(z*1.5f);float w=1.5f+z*.02f;if(fabsf(x)<9)continue;flat(z,z+.7f+z*.012f,x-w,x+w,x-w,x+w,(h>>20)&1?0xe08838:0x5048a0,-2.95f);}
+  for(int s=-1;s<=1;s+=2)quad({s*5.3f,-3,-20},{s*5.3f,-3,150},{s*5.3f,0,150},{s*5.3f,0,-20},C(0x302858,0,1));flat(-40,150,-5,5,-5,5,0x584c78);for(int k=0;k<24;k++)flat(-20+k*6,-17+k*6,-.13f,.13f,-.13f,.13f,0xf0e0ff);
+  for(int s=-1;s<=1;s+=2){place(v3(s*5.05f,0,0));box(-.25f,.25f,0,.95f,-20,150,C(0xb0a0d0));}put0();chunk("ending B",3);
+  for(int k=11;k>=0;k--)for(int s=-1;s<=1;s+=2)propsB.push_back({s*6.7f,-4.f+k*11,0,objid("LANTERN")});}
+static void scene_map(){put0();eye=v3(0,26,-22.5f);float P=-.86f;V look={0,26+30*sinf(P),-22.5f+30*cosf(P)};(void)look;
+  for(int i=0;i<44;i++){unsigned h=(i+5)*2654435761u;h^=h>>12;float x=-26+(h%520)*.1f,z=-13+((h>>10)%300)*.1f;quad({x,-.6f,z},{x+1.6f,-.6f,z},{x+1.4f,-.6f,z+.28f},{x+.2f,-.6f,z+.28f},C(0x48a8e0,0,1));}
+  static const float nx[]={-12.2f,-4.2f,-4.2f,4.2f,4.2f,12.2f,12.2f},nz[]={0,4.6f,-4.6f,4.6f,-4.6f,4.6f,-4.6f};static const int top[]={0xf0d890,0x58a848,0xf0d0e8,0xf4ecd8,0xe07038,0xe8f4ff,0x7058a8},sid[]={0xb88848,0x7a5a38,0xa878a0,0x5878a8,0x903820,0x7098c8,0x342858};
+  static const int ln[][2]={{0,1},{0,2},{1,3},{1,4},{2,3},{2,4},{3,5},{3,6},{4,5},{4,6}};for(auto&l:ln){float dx=nx[l[1]]-nx[l[0]],dz=nz[l[1]]-nz[l[0]],L=hypotf(dx,dz),ox=-dz/L*.38f,oz=dx/L*.38f;place(v3(nx[l[0]],.3f,nz[l[0]]));quad({ox,0,oz},{dx+ox,0,dz+oz},{dx-ox,0,dz-oz},{-ox,0,-oz},C(0x505868,0,1));for(int k=2;k<7;k++){float t=(k+.3f)/9,u=(k+.7f)/9;quad({dx*t+ox*.15f,0,dz*t+oz*.15f},{dx*u+ox*.15f,0,dz*u+oz*.15f},{dx*u-ox*.15f,0,dz*u-oz*.15f},{dx*t-ox*.15f,0,dz*t-oz*.15f},C(0xffffff,0,1));}}
+  chunk("map sea",1);static const int od[7]={1,3,5,0,2,4,6};vector<pair<V,V>> view={{eye,v3(0,0,0)}};
+  for(int q=0;q<7;q++){int i=od[q];put0();vector<V> t,b;place(v3(nx[i],0,nz[i]));int n=12;for(int j=0;j<n;j++){float a=6.2832f*j/n+i*.4f,r=2.75f+.32f*sinf(j*2.3f+i)+.2f*sinf(j*4.1f);t.push_back({r*cosf(a),.9f,r*sinf(a)});b.push_back({r*1.15f*cosf(a),-1,r*1.15f*sinf(a)});}poly(t,C(top[i],0,1));for(int j=0;j<n;j++)quad(t[j],t[(j+1)%n],b[(j+1)%n],b[j],C(sid[i]));chunk("isle",0);
+    auto put=[&](float x,float z,float s,function<void()> f){place(v3(nx[i]+x,.9f,nz[i]+z),0,s);f();};
+    switch(i){case 0:put(-1.4f,1.2f,.32f,[]{palm(0);});put(.9f,1.5f,.28f,[]{palm(1);});put(1.5f,.4f,.24f,[]{hut(0);});break;case 1:put(-1.5f,1.0f,.26f,[]{pine(0,false);});put(-.4f,1.7f,.3f,[]{pine(1,false);});put(.9f,1.3f,.28f,[]{pine(0,false);});put(1.7f,.5f,.22f,[]{pine(1,false);});break;
+     case 2:put(-.9f,1.2f,.17f,[]{turbine(0);});put(1.0f,1.4f,.15f,[]{turbine(1);});break;case 3:put(-1.1f,1.0f,.23f,[]{house(0);});put(1.1f,1.4f,.2f,[]{house(1);});break;case 4:put(-1.0f,1.2f,.2f,[]{spire(0);});put(1.0f,1.0f,.16f,[]{spire(1);});put(.1f,.4f,.24f,[]{cactus(0);});break;
+     case 5:put(-1.2f,1.2f,.28f,[]{pine(0,true);});put(1.2f,1.0f,.26f,[]{pine(1,true);});put(.1f,1.0f,.34f,[]{crystal(0);});break;case 6:put(-1.0f,1.4f,.15f,[]{tower_city(1);});put(.3f,1.6f,.13f,[]{tower_city(2);});put(1.4f,1.0f,.14f,[]{tower_city(0);});break;}
+    vector<pair<V,V>> vw={{eye,v3(nx[i],2,nz[i])}};string nm="isle "+to_string(i);finish(nm.c_str(),0,false,0,0,&vw);}
+  put0();}

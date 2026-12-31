@@ -6,7 +6,7 @@ ROM := rom/TidelineGT.32x
 CF := -m2 -mb -O2 -fomit-frame-pointer -fwrapv -ffreestanding -fno-asynchronous-unwind-tables -fno-common -DMARS -Wall -Wno-parentheses -Wno-misleading-indentation -Wno-unused-function
 OBJ := obj/crt0.o obj/fill.o obj/main.o obj/sound.o obj/render.o obj/game.o obj/course.o obj/font.o obj/drums.o
 all: $(ROM)
-gen/course.c gen/font.c: tools/bake.c tools/bake.sh tools/mkcopies.sh
+gen/course.c gen/font.c: tools/bake.cpp tools/scenes.h tools/models.h tools/cars3d.h tools/types.h tools/r3d.h tools/nodes.c tools/world.c tools/course.py tools/skybake.py tools/sky.py tools/bake.sh
 	sh tools/bake.sh
 gen/drums.c: tools/drums.py
 	python3 tools/drums.py
@@ -23,9 +23,10 @@ obj/crt0.o: mars/crt0.s mars/sega_startup.inc obj/md.bin obj/fm.bin
 	$(SH)as --small mars/crt0.s -o $@
 obj/fill.o: mars/fill.s
 	$(SH)as --small $< -o $@
-obj/%.o: mars/%.c mars/mars.h core/*.h
+obj/%.o: mars/%.c mars/mars.h core/*.h gen/course.c
 	$(SH)gcc $(CF) -c $< -o $@
-obj/%.o: core/%.c core/*.h
+obj/render.o: CF := $(CF:-O2=-O3)
+obj/%.o: core/%.c core/*.h gen/course.c
 	$(SH)gcc $(CF) -c $< -o $@
 obj/%.o: gen/%.c core/types.h
 	$(SH)gcc $(CF) -O1 -c $< -o $@

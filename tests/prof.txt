@@ -1,4 +1,4 @@
-run 200
+run 400
 prof0
 fps 120
 prof1

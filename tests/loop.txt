@@ -1,0 +1,12 @@
+run 130
+tap start
+until state = 9 90
+tap start
+until state = 11 90
+tap start
+until state = 6 90
+run 6200
+wav a_loop
+run 480
+wavend
+expect state = 6

@@ -1,0 +1,81 @@
+echo rival duel on hard in the second car, quit from the pause menu, time attack on the eighth course, best time kept after RESET
+run 200
+until state = 1 60
+tap start
+until state = 9 60
+tap down
+tap right
+run 90
+expect mode = 1
+expect level = 2
+tap start
+until state = 11 60
+tap right
+run 90
+expect car = 1
+tap start
+until state = 6 60
+tap start
+until state = 2 60
+run 150
+expect gm = 1
+expect cars = 6
+cost
+drive 1330 until speed > 220 900
+shot m_duel
+drive -1330 until clip > 0 5000
+drive -1330 until state = 10 3000
+hold none
+until leg = 1 300
+drive 0 until speed > 220 900
+run 1
+report
+hold none
+tap start
+run 20
+shot m_pause
+tap a
+until state = 9 60
+tap down
+tap left
+run 90
+expect mode = 2
+expect course = 7
+shot m_time
+tap start
+until state = 11 60
+tap start
+until state = 6 60
+tap start
+until state = 2 60
+run 130
+expect gm = 2
+expect cars = 0
+expect stage = 7
+drive 0 until finished = 1 5000
+hold none
+until state = 13 600
+run 60
+shot m_best
+expect best < 300
+expect best > 40
+print best
+reset
+run 300
+until state = 1 200
+tap start
+until state = 9 60
+tap up
+tap left
+run 90
+expect mode = 2
+expect course = 7
+shot m_kept
+tap start
+until state = 11 60
+tap start
+until state = 6 60
+tap start
+until state = 2 60
+run 60
+expect best < 300

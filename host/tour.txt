@@ -1,0 +1,92 @@
+echo a whole tour with the menus, the route map, the ending, results and initials
+every 2
+run 5
+tap start
+expect state = 9
+tap right
+expect level = 2
+tap left
+tap left
+expect level = 0
+tap start
+expect state = 11
+tap right
+expect car = 1
+tap right
+expect car = 2
+tap btna
+expect state = 9
+tap start
+tap start
+expect state = 6
+tap start
+expect state = 2
+expect timer = 58
+expect cars = 4
+demo 1
+route 0
+until clip = 1 3000
+until pos > 80 400
+demo 0
+hold gas
+until state = 10 100
+hold none
+run 9
+shot shots/map0.ppm
+run 25
+shot shots/map1.ppm
+until state = 2 100
+expect leg = 1
+expect stage = 1
+shot shots/leg1.ppm
+demo 1
+route 7
+until clip = 2 3000
+until pos > 80 400
+demo 0
+hold gas
+until state = 10 100
+run 40
+shot shots/map2.ppm
+hold none
+run 5
+tap start
+until state = 2 100
+expect leg = 2
+expect stage = 4
+demo 1
+route 0
+until clip = 1 3000
+until pos > 80 400
+demo 0
+hold gas
+until state = 10 100
+hold none
+run 60
+shot shots/map3.ppm
+until state = 2 100
+expect stage = 5
+demo 1
+until finished = 1 3000
+demo 0
+until state = 12 600
+run 40
+shot shots/enda0.ppm
+run 120
+shot shots/enda1.ppm
+until state = 5 300
+run 20
+shot shots/result.ppm
+run 20
+expect best_combo > 0
+tap start
+expect state = 7
+expect hi_new < 8
+tap up
+tap gas
+shot shots/entry.ppm
+tap gas
+tap gas
+expect state = 8
+run 5
+shot shots/table.ppm

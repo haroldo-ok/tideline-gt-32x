@@ -114,7 +114,7 @@ static bool cb_env(unsigned cmd, void *data)
     case ENV_GET_SAVE_DIRECTORY:
         *(const char **)data = sysdir; return true;
     case ENV_GET_VARIABLE:
-        {const char**v=data;if(getenv("NODRC")&&!strcmp(v[0],"picodrive_drc")){v[1]="disabled";return true;}}
+        {const char**v=data;if(getenv("REGION")&&!strcmp(v[0],"picodrive_region")){v[1]=getenv("REGION");return true;}if(getenv("NODRC")&&!strcmp(v[0],"picodrive_drc")){v[1]="disabled";return true;}}
         return false;
     case ENV_GET_VARIABLE_UPDATE:
         *(bool *)data = false; return true;
@@ -199,11 +199,11 @@ static unsigned btn_id(const char *name)
     fprintf(stderr, "unknown button: %s\n", name); exit(4);
 }
 
-static uint16_t*regs;static void*(*get_mem)(unsigned);static void(*do_reset)(void);static int tv[8];static long total;static FILE*wav;static int lo=999,cnt,sum,sec,sn,ls=-1;
-static FILE*vid;static void step(void){retro_run();total++;if(vid)fwrite(rgb,1,fw*fh*3,vid);{int t=regs[0x2E/2];if(t==0xDEAD){printf("SH-2 CRASH at frame %ld\n",total);exit(9);}tv[(t>>12)&7]=t&0xFFF;
-  if((t>>12)==5){int s=t&0xFFF;if(ls>=0){sec+=(s-ls)&0xFFF;}ls=s;}cnt++;if(++sn==60){sum+=sec;if(sec<lo)lo=sec;sec=sn=0;}}}
+static uint16_t*regs;static void*(*get_mem)(unsigned);static void(*do_reset)(void);static int tv[16];static double dsum;static long total;static FILE*wav;static int lo=999,cnt,sum,sec,sn,ls=-1;
+static FILE*vid;static void step(void){retro_run();total++;if(vid)fwrite(rgb,1,fw*fh*3,vid);{int t=regs[0x2E/2];if(t==0xDEAD){printf("SH-2 CRASH at frame %ld\n",total);exit(9);}tv[(t>>12)&15]=t&0xFFF;
+  if((t>>12)==5){int s=t&0xFFF;if(ls>=0){sec+=(s-ls)&0xFFF;}ls=s;}cnt++;dsum+=tv[6]>>8;if(++sn==60){sum+=sec;if(getenv("LOWFPS")&&sec<24)printf("[f%ld state %d leg %d stage %d clip %d: %.0f fps detail %d polys %d]\n",total,tv[0]>>4,tv[0]&15,tv[1]>>4,tv[1]&15,(double)sec,tv[6]>>8,(tv[7]&0x7ff)*2);if(sec<lo)lo=sec;sec=sn=0;}}}
 static int var(const char*n){if(!strcmp(n,"state"))return tv[0]>>4;if(!strcmp(n,"leg"))return tv[0]&15;if(!strcmp(n,"stage"))return tv[1]>>4;if(!strcmp(n,"clip"))return tv[1]&15;if(!strcmp(n,"speed"))return tv[2];if(!strcmp(n,"carx"))return ((tv[3]^0x800)-0x800)*4;
-  if(!strcmp(n,"timer"))return tv[4]>>1;if(!strcmp(n,"finished"))return tv[4]&1;if(!strcmp(n,"seq"))return tv[5];if(!strcmp(n,"detail"))return tv[6]>>8;if(!strcmp(n,"blocks"))return tv[6]&255;if(!strcmp(n,"polys"))return (tv[7]&0x7FF)*2;fprintf(stderr,"var %s\n",n);exit(2);}
+  if(!strcmp(n,"timer"))return tv[4]>>1;if(!strcmp(n,"finished"))return tv[4]&1;if(!strcmp(n,"seq"))return tv[5];if(!strcmp(n,"detail"))return tv[6]>>8;if(!strcmp(n,"blocks"))return tv[6]&255;if(!strcmp(n,"polys"))return (tv[7]&0x7FF)*2;if(!strcmp(n,"mode"))return tv[8]>>10;if(!strcmp(n,"level"))return tv[8]>>8&3;if(!strcmp(n,"course"))return tv[8]>>4&15;if(!strcmp(n,"car"))return tv[8]&15;if(!strcmp(n,"gm"))return tv[9]>>10;if(!strcmp(n,"gl"))return tv[9]>>8&3;if(!strcmp(n,"cars"))return tv[9]>>4&15;if(!strcmp(n,"chain"))return tv[9]&15;if(!strcmp(n,"best"))return tv[10];fprintf(stderr,"var %s\n",n);exit(2);}
 int main(int argc, char **argv)
 {
     if (argc != 5) {
@@ -266,8 +266,8 @@ int main(int argc, char **argv)
       else if(sscanf(line,"fps %d",&n)==1){int s0=var("seq"),b0=var("blocks"),k;for(k=0;k<n;k++)step();for(k=0;k<16&&0;k++)step();printf("fps %.1f (detail %d, sound blocks/s %.1f) ",((var("seq")-s0)&0xFFF)*59.92/n,var("detail"),((var("blocks")-b0)&255)*59.92/n);}
       else if(sscanf(line,"drive %d until %63s %7s %d %d",&fork_,a,o,&b,&n)==5){ /* drive with the pad only: keep the car near x=fork_ */
         while(n-->0){int x=var(a);if(o[0]=='='?x==b:o[0]=='>'?x>b:x<b)break;{static int alt,cool;int lane=fork_;if(cool)cool--;else if(tv[7]&0x800){alt++;cool=50;}if(alt%3==1)lane=fork_>0?420:fork_<0?-420:1330;if(alt%3==2)lane=fork_?fork_/2:-1330;int e=lane-var("carx");pad[0]=(1u<<ID_B)|(e>250?1u<<ID_RIGHT:e<-250?1u<<ID_LEFT:0);}step();}pad[0]=0;if(n<=0){printf("FAIL %d (%s=%d): %s",ln,a,var(a),line);fail++;write_ppm(outdir,"faildrive");}}
-      else if(!strncmp(line,"cost",4)){lo=999;sum=cnt=0;}
-      else if(!strncmp(line,"report",6)){printf("frames shown per second: avg %.1f worst-second %.1f\n",sum*59.92/cnt,lo*59.92/60);}
+      else if(!strncmp(line,"cost",4)){lo=999;dsum=sum=cnt=0;}
+      else if(!strncmp(line,"report",6)){printf("frames shown per second: avg %.1f worst-second %.1f  detail setting avg %.2f of 0-3\n",sum*59.92/cnt,lo*59.92/60,dsum/cnt);}
       else if(!strncmp(line,"prof0",5)){unsigned*q=dlsym(h,"prof_hist");if(q)memset(q,0,2*0x40000*4);q=dlsym(h,"prof_rom");if(q)memset(q,0,2*0x200000*4);}
       else if(!strncmp(line,"prof1",5)){unsigned*q=dlsym(h,"prof_hist"),*r=dlsym(h,"prof_rom");if(q){FILE*g=fopen("obj/prof.bin","wb");fwrite(q,4,2*0x40000,g);fwrite(r,4,2*0x200000,g);fclose(g);}}
       else if(!strncmp(line,"sram",4)){uint8_t*m=get_mem(0);int k;for(k=0;k<16;k++)printf("%02x ",m[k]);puts("");}

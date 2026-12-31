@@ -6,6 +6,14 @@ run 600
 wavend
 shot r_title
 tap start
+until state = 9 60
+run 30
+shot r_mode
+tap start
+until state = 11 60
+run 60
+shot r_cars
+tap start
 until state = 6 60
 tap down
 run 30
@@ -22,7 +30,11 @@ shot r_race
 wav a_race
 drive 1330 until clip > 0 5000
 until clip = 2 60
-drive 1330 until leg = 1 3000
+drive 1330 until state = 10 3000
+hold none
+run 80
+shot r_map
+until leg = 1 300
 until stage = 2 60
 wavend
 print timer
@@ -59,6 +71,9 @@ shot r_city
 drive 0 until finished = 1 6000
 shot r_finish
 report
+until state = 12 900
+run 200
+shot r_end
 until state = 5 900
 run 90
 shot r_result

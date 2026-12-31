@@ -1,0 +1,86 @@
+run 130
+rec
+run 260
+tap start
+until state = 9 90
+run 50
+tap down
+run 50
+tap start
+until state = 11 90
+run 100
+tap right
+run 110
+tap right
+run 100
+tap left
+run 60
+tap start
+until state = 6 90
+run 50
+tap down
+run 90
+tap up
+run 50
+tap start
+until state = 2 60
+drive 0 until speed > 200 900
+drive 0 until timer < 30 1500
+drive 1330 until clip > 0 5000
+drive 1330 until state = 10 3000
+until state = 2 400
+drive -900 until speed > 225 900
+hold a+left
+run 6
+hold b+left
+run 34
+hold none
+drive 0 until timer < 34 5000
+drive -1330 until clip > 0 5000
+drive -900 until state = 10 3000
+until state = 2 400
+drive 0 until timer < 34 5000
+drive 1330 until clip > 0 5000
+drive 1330 until state = 10 3000
+until state = 2 400
+drive 0 until finished = 1 6000
+hold none
+until state = 12 900
+until state = 5 900
+run 220
+shot v_end
+tap start
+run 60
+tap start
+tap start
+tap start
+until state = 8 400
+run 120
+tap start
+until state = 1 90
+run 60
+tap start
+until state = 9 90
+run 20
+tap down
+run 30
+tap left
+run 60
+tap start
+until state = 11 90
+run 20
+tap right
+run 30
+tap start
+until state = 6 90
+run 20
+tap down
+run 20
+tap start
+until state = 2 60
+run 100
+drive 0 until finished = 1 5000
+hold none
+until state = 13 600
+run 200
+recend

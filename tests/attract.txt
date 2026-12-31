@@ -16,6 +16,7 @@ print stage
 until state = 1 900
 report
 until state = 2 3000
+run 90
 until finished = 1 9000
 print stage
 until state = 1 900

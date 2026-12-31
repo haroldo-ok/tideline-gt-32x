@@ -1,0 +1,40 @@
+echo rival duel on hard, to the lantern causeway
+every 3
+run 5
+tap start
+tap down
+expect mode = 1
+tap right
+expect level = 2
+tap start
+tap right
+tap start
+tap down
+tap start
+expect state = 2
+expect gm = 1
+expect cars = 6
+expect timer = 48
+expect rgap = 2900
+run 120
+shot shots/duel0.ppm
+demo 1
+route 2
+run 200
+shot shots/duel1.ppm
+until leg = 1 3000
+print rgap
+until leg = 2 3000
+print rgap
+until leg = 3 3000
+print rgap
+expect stage = 5
+until finished = 1 3000
+print rgap
+print rwin
+demo 0
+until state = 12 600
+until state = 5 400
+run 35
+shot shots/duel2.ppm
+tap start

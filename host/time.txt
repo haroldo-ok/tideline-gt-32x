@@ -1,0 +1,50 @@
+echo time attack: a forked course ends in the tunnel, an ending course at the line
+every 3
+run 5
+tap start
+tap down
+tap down
+expect mode = 2
+tap left
+expect course = 7
+run 5
+shot shots/time0.ppm
+tap start
+tap start
+tap start
+expect state = 2
+expect gm = 2
+expect stage = 7
+expect cars = 0
+demo 1
+until finished = 1 3000
+demo 0
+until state = 13 600
+print total_t
+run 25
+expect newbest = 1
+expect ta7 < 4000
+shot shots/time1.ppm
+tap start
+expect state = 9
+expect mode = 2
+tap right
+expect course = 0
+tap start
+tap start
+tap start
+expect stage = 0
+demo 1
+route 1
+until clip = 2 3000
+until pos > 80 400
+demo 0
+hold gas
+until state = 13 200
+hold none
+print total_t
+expect newbest = 1
+expect ta0 < 6000
+run 30
+tap start
+expect state = 9

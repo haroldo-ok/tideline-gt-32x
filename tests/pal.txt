@@ -1,0 +1,17 @@
+run 200
+until state = 1 60
+tap start
+until state = 9 90
+tap start
+until state = 11 90
+tap start
+until state = 6 90
+tap start
+until state = 2 60
+run 150
+until timer < 49 300
+print timer
+cost
+run 1000
+print timer
+report

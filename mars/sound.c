@@ -15,9 +15,9 @@ static struct{u32 ph,ph2,lf,bph,sph,tph;s32 lp,nl,nr,rl,evol,skid,rough,boost,pl
 #define A8(x) ((s32)(s16)((u32)(x)>>8))
 #define A4(x) ((s32)(s16)((u32)(x)>>4))
 /* drum voices: 0 skins, 1 hats, 2 crash */
-extern const s8 drum_pcm[];extern const u32 drum_tab[8][2];
+extern const s8 drum_pcm[];extern const u32 drum_tab[13][2];
 static struct{const s8*p;s32 n,v;}V[3];static u16 dseen[2];
-static void drums(void){int k;for(k=0;k<2;k++){u16 c=COMM(4+k*2);if(c!=dseen[k]){int d=c>>4&7,i=d<5?0:d<7?1:2;dseen[k]=c;V[i].p=drum_pcm+drum_tab[d][0];V[i].n=drum_tab[d][1];V[i].v=(c&15)*DRUMGAIN;}}}
+static void drums(void){int k;for(k=0;k<2;k++){u16 c=COMM(4+k*2);if(c!=dseen[k]){int d=c>>4&15,i=d<8?0:d==10?2:1;dseen[k]=c;V[i].p=drum_pcm+drum_tab[d][0];V[i].n=drum_tab[d][1];V[i].v=(c&15)*DRUMGAIN;}}}
 #define VOICE(i,a,b) if(V[i].n>0){s32 v=V[i].v;a+=A8(V[i].p[0]*v);b+=A8(V[i].p[1]*v);V[i].p+=2;V[i].n-=2;}
 static void mix(u32*o){volatile Shared*h=SHR;int i;u32 lf=S.lf,ph=S.ph,ph2=S.ph2,inc=h->inc*2,inc2=inc+(inc>>7);static s32 pl_=MID,pr_=MID;s32 lp=S.lp,nl=S.nl,nr=S.nr,rl=S.rl,el=pl_,er=pr_,evol,skid,rough,boost,pl,pr;
   GLIDE(S.evol,h->evol);GLIDE(S.skid,h->skid);GLIDE(S.rough,h->rough);GLIDE(S.boost,h->boost);GLIDE(S.pl,h->passl);GLIDE(S.pr,h->passr);

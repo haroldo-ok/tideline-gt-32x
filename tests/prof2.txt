@@ -1,8 +1,14 @@
-run 100
+run 200
 tap start
+run 10
 tap start
-hold b
-run 500
+run 10
+tap start
+run 10
+tap start
+drive -400 until speed > 220 900
 prof0
-fps 300
+cost
+drive -400 until clip > 0 1200
 prof1
+report
